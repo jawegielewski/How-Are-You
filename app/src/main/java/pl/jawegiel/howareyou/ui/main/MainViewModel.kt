@@ -2,7 +2,6 @@ package pl.jawegiel.howareyou.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,8 +16,11 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(private val repository: PostRepository) : ViewModel() {
 
-    private val _bottomSheetText = MutableStateFlow("")
-    val bottomSheetText: StateFlow<String> = _bottomSheetText.asStateFlow()
+    private val _bottomSheetPostTitle = MutableStateFlow("")
+    val bottomSheetPostTitle: StateFlow<String> = _bottomSheetPostTitle.asStateFlow()
+
+    private val _bottomSheetPostContent = MutableStateFlow("")
+    val bottomSheetPostContent: StateFlow<String> = _bottomSheetPostContent.asStateFlow()
 
     val postsState: StateFlow<List<Post>> = repository.getPosts()
         .stateIn(
@@ -27,25 +29,32 @@ class MainViewModel @Inject constructor(private val repository: PostRepository) 
             initialValue = emptyList()
         )
 
-    fun onTextChange(newText: String) {
-        _bottomSheetText.value = newText
+    fun onPostTitleChange(newText: String) {
+        _bottomSheetPostTitle.value = newText
     }
 
+    fun onPostContentChange(newText: String) {
+        _bottomSheetPostContent.value = newText
+    }
+
+
     fun submitData() {
-        val dataToSave = _bottomSheetText.value
-        if (dataToSave.isNotBlank()) {
-            addPost(_bottomSheetText.value)
+        val postTitleToSave = _bottomSheetPostTitle.value
+        val postContentToSave = _bottomSheetPostContent.value
+        if (postTitleToSave.isNotBlank() && postContentToSave.isNotBlank()) {
+            addPost(postTitleToSave, postContentToSave)
             clearText()
         }
     }
 
     fun clearText() {
-        _bottomSheetText.value = ""
+        _bottomSheetPostContent.value = ""
+        _bottomSheetPostTitle.value = ""
     }
 
-    fun addPost(name: String) {
+    fun addPost(title: String, postText: String) {
         viewModelScope.launch {
-            repository.addPost(name)
+            repository.addPost(title, postText)
         }
     }
 }

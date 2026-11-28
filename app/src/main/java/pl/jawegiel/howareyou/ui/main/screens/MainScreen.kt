@@ -27,7 +27,8 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     val scope = rememberCoroutineScope()
     var showBottomSheet by rememberSaveable { mutableStateOf(false) }
 
-    val bottomSheetText by viewModel.bottomSheetText.collectAsState()
+    val bottomSheetPostTitle by viewModel.bottomSheetPostTitle.collectAsState()
+    val bottomSheetPostContent by viewModel.bottomSheetPostContent.collectAsState()
     val posts by viewModel.postsState.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -41,9 +42,11 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
 
         if (showBottomSheet) {
             PosterBottomSheet(
-                textValue = bottomSheetText,
-                onTextChange = { viewModel.onTextChange(it) },
                 sheetState = sheetState,
+                titleValue = bottomSheetPostTitle,
+                contentValue = bottomSheetPostContent,
+                onPostTitleChange = { viewModel.onPostTitleChange(it) },
+                onPostContentChange = { viewModel.onPostContentChange(it) },
                 onDismissRequest = { showBottomSheet = false },
                 onHideClick = {
                     scope.launch {

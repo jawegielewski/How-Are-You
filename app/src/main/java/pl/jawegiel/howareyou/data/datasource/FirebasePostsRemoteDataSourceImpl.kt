@@ -20,10 +20,11 @@ class FirebasePostsRemoteDataSourceImpl @Inject constructor(
     private val firebaseDb: FirebaseDatabase
 ) : FirebasePostsRemoteDataSource {
 
-    override suspend fun addPost(postText: String, userId: String) {
+    override suspend fun addPost(post: Post) {
         val map = HashMap<String?, Any?>().apply {
-            put("text", postText)
-            put("user_id", userId)
+            put("text", post.text)
+            put("user_id", post.userId)
+            put("title", post.title)
             put("publish_date", LocalDateTime.now().toInstant(ZoneOffset.UTC).toEpochMilli())
             put("likes", 0)
             put("comments", mutableListOf<String>())
@@ -58,7 +59,16 @@ class FirebasePostsRemoteDataSourceImpl @Inject constructor(
             override fun onDataChange(snapshot: DataSnapshot) {
                 val itemsList = snapshot.children.mapNotNull { child ->
                     val dto = child.getValue(Post::class.java)
-                    dto?.let { Post(id = child.key, text = it.text, interaction = it.interaction) }
+                    dto?.let {
+                        Post(
+                            id = child.key,
+                            text = it.text,
+                            title = it.title,
+                            userId = it.userId,
+                            publishDate = child.child("publish_date").getValue(Long::class.java) ?: it.publishDate,
+                            interaction = it.interaction
+                        )
+                    }
                 }
                 trySend(itemsList)
             }
@@ -87,7 +97,9 @@ class FirebasePostsRemoteDataSourceImpl @Inject constructor(
                             Post(
                                 id = child.key,
                                 text = it.text,
+                                title = it.title,
                                 userId = it.userId,
+                                publishDate = child.child("publish_date").getValue(Long::class.java) ?: it.publishDate,
                                 interaction = it.interaction
                             )
                         }

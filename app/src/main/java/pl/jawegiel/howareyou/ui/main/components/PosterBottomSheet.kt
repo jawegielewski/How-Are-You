@@ -19,8 +19,10 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun PosterBottomSheet(
     sheetState: SheetState,
-    textValue: String,
-    onTextChange: (String) -> Unit,
+    titleValue: String,
+    contentValue: String,
+    onPostTitleChange: (String) -> Unit,
+    onPostContentChange: (String) -> Unit,
     onDismissRequest: () -> Unit,
     onHideClick: () -> Unit,
 ) {
@@ -28,15 +30,25 @@ fun PosterBottomSheet(
         onDismissRequest = onDismissRequest, sheetState = sheetState
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+
+            Text("Enter Title")
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TextField(
+                value = titleValue, onValueChange = onPostTitleChange, label = { Text("Your Input") })
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+
             Text("Enter Details")
             Spacer(modifier = Modifier.height(8.dp))
 
             TextField(
-                value = textValue, onValueChange = onTextChange, label = { Text("Your Input") })
+                value = contentValue, onValueChange = onPostContentChange, label = { Text("Your Input") })
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            AnimatedVisibility(visible = textValue.isNotEmpty()) {
+            AnimatedVisibility(visible = contentValue.isNotEmpty() && titleValue.isNotEmpty()) {
                 Button(onClick = onHideClick) {
                     Text("Submit & Hide")
                 }

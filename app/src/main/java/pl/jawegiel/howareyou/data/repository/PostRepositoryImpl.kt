@@ -20,10 +20,18 @@ class PostRepositoryImpl @Inject constructor(
         val TAG = PostRepositoryImpl::class.simpleName
     }
 
-    override suspend fun addPost(postText: String) {
+    override suspend fun addPost(title: String, postText: String) {
         val userId = userRepository.getOrGenerateUserId()
 
-        firebasePostsRemoteDataSource.addPost(postText, userId)
+        val post = Post(
+            id = null,
+            text = postText,
+            title = title,
+            userId = userId,
+            interaction = null
+        )
+
+        firebasePostsRemoteDataSource.addPost(post)
     }
 
 

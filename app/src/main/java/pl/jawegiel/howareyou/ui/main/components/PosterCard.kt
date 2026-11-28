@@ -15,9 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import pl.jawegiel.howareyou.R
+import pl.jawegiel.howareyou.core.util.toFormattedDateTime
 import pl.jawegiel.howareyou.data.model.Post
+import pl.jawegiel.howareyou.ui.theme.PurpleGrey40
+import pl.jawegiel.howareyou.ui.theme.StarDust
 
 @Composable
 fun PosterCard(post: Post) {
@@ -33,13 +37,13 @@ fun PosterCard(post: Post) {
         Spacer(modifier = Modifier.width(8.dp))
 
         Column {
-            Text(
-                text = stringResource(
-                    id = R.string.post_no, post.id!!.toInt()
-                )
-            )
+            Text(text = post.title!!, fontWeight = FontWeight.SemiBold)
             Spacer(modifier = Modifier.height(4.dp))
+            Text(text = post.publishDate.toFormattedDateTime(), color = StarDust)
+            Spacer(modifier = Modifier.height(12.dp))
             Text(text = post.text)
+//            Spacer(modifier = Modifier.height(4.dp))
+//            Text(text = "#, #, #")
         }
     }
 }
